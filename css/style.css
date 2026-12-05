@@ -97,6 +97,7 @@ input[type=range]{width:100%;accent-color:var(--best)}
 .pin.big{width:22px;height:22px}
 .zlabel{background:none;border:0;box-shadow:none;font-weight:800;font-size:12px;color:#111;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff}
 .zlabel::before{display:none}
+.zlabel.zbest{font-size:13px;color:#2337ff}
 .leaflet-popup-content{margin:12px 14px;font-size:13px;line-height:1.45}
 .leaflet-popup-content h4{margin:0 0 4px;font-size:14px}
 .leaflet-popup-content a{font-weight:700}

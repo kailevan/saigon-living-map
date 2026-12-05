@@ -12,15 +12,24 @@
     maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
   }).addTo(map);
 
-  // zones
+  // zones: wards (real boundaries) first, the street-bounded sweet spot on top, Bùi Viện as the street line
+  const GEO = window.AREA_GEO || {}, BV = window.BUIVIEN || [];
   const zoneLayers = {};
-  AREAS.forEach(a => {
+  const order = [...AREAS.filter(a => a.id !== "best"), ...AREAS.filter(a => a.id === "best")];
+  order.forEach(a => {
     const col = css(V[a.verdict][1]);
-    const poly = L.polygon(a.poly, { color: col, weight: a.verdict === "best" ? 3 : 2, fillColor: col, fillOpacity: a.verdict === "best" ? .3 : .2, dashArray: a.verdict === "no" ? "5 4" : null }).addTo(map);
-    poly.bindTooltip(a.name, { permanent: true, direction: "center", className: "zlabel" });
-    poly.bindPopup(areaPopup(a), { maxWidth: 300 });
-    poly.on("click", () => selectArea(a.id, false));
-    zoneLayers[a.id] = poly;
+    let layer;
+    if (a.line) layer = L.polyline(BV, { color: col, weight: 7, opacity: .85, lineCap: "round" });
+    else if (GEO[a.id]) layer = L.polygon(GEO[a.id], {
+      color: a.verdict === "best" ? css("--best") : col, weight: a.verdict === "best" ? 3.5 : 1.8,
+      fillColor: col, fillOpacity: a.verdict === "best" ? .32 : a.verdict === "no" ? .12 : .18,
+      dashArray: a.verdict === "no" ? "6 5" : null });
+    else return;
+    layer.addTo(map);
+    layer.bindTooltip(a.line ? "Bùi Viện" : a.name, { permanent: true, direction: "center", className: "zlabel" + (a.verdict === "best" ? " zbest" : "") });
+    layer.bindPopup(areaPopup(a), { maxWidth: 300 });
+    layer.on("click", () => selectArea(a.id, false));
+    zoneLayers[a.id] = layer;
   });
   function areaPopup(a) {
     return `<h4>${esc(a.name)}</h4><b style="color:${css(V[a.verdict][1])}">${esc(a.label)}</b><br>
@@ -94,9 +103,9 @@
   placeList.addEventListener("click", e => { const r = e.target.closest(".prow"); if (!r) return; const m = placeMarkers[+r.dataset.i]; map.flyTo(m.getLatLng(), 17, { duration: .6 }); setTimeout(() => m.openPopup(), 650); });
 
   // ---------- apartments tab ----------
-  const goodIds = new Set(["best", "tandinh", "dakao"]);
+  const goodIds = new Set(["best", "tandinh", "xuanhoa"]);
   const inPoly = (pt, poly) => { let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const [yi, xi] = poly[i], [yj, xj] = poly[j]; if ((yi > pt[0]) !== (yj > pt[0]) && pt[1] < (xj - xi) * (pt[0] - yi) / (yj - yi) + xi) c = !c; } return c; };
-  const areaOf = p => (AREAS.find(a => inPoly(p, a.poly)) || {}).id;
+  const areaOf = p => (["best", ...AREAS.map(a => a.id).filter(i => i !== "best")].find(id => (GEO[id] || []).some(r => inPoly(p, r))));
   const all = [
     ...L_.jhouse.map(x => ({ ...x, src: "jhouse", eur: Math.round(x.usd / L_.usdPerEur) })),
     ...L_.airbnb.map(x => ({ ...x, src: "airbnb" }))
@@ -159,5 +168,5 @@
   if (!location.hash) { try { start = localStorage.getItem("slm-tab") || "areas"; } catch (e) {} }
   showTab(start);
   window.addEventListener("hashchange", () => H[location.hash.slice(1)] && showTab(H[location.hash.slice(1)]));
-  zoneLayers.best && zoneLayers.best.bringToFront();
+  zoneLayers.best && zoneLayers.best.bringToFront(); zoneLayers.buivien && zoneLayers.buivien.bringToFront();
 }
