@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Saigon Living Map</title>
+<meta name="description" content="Where to live in Ho Chi Minh City for an RMIT Saigon South exchange semester: areas, commute, shops, gym and apartments.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="app">
+  <aside class="panel" id="panel">
+    <header class="head">
+      <h1>Where to live in Saigon</h1>
+      <p class="lede">Feb–May 2027 · studying at RMIT Saigon South · looking for a creative, local, walkable area with an easy trip to school.</p>
+      <nav class="tabs" role="tablist">
+        <button role="tab" data-tab="areas" aria-selected="true">Areas</button>
+        <button role="tab" data-tab="places">Places</button>
+        <button role="tab" data-tab="flats">Apartments</button>
+        <button role="tab" data-tab="commute">To RMIT</button>
+      </nav>
+    </header>
+
+    <section class="tab" id="tab-areas">
+      <div class="legend" id="legend"></div>
+      <div id="areaList"></div>
+    </section>
+
+    <section class="tab" id="tab-places" hidden>
+      <p class="note">Toggle what shows on the map. Hollow pins are placed on the right street but not the exact door.</p>
+      <div class="chips" id="placeFilters"></div>
+      <div id="placeList"></div>
+    </section>
+
+    <section class="tab" id="tab-flats" hidden>
+      <div class="ctrl">
+        <div class="seg" id="srcSeg">
+          <button data-v="all" class="on">All</button><button data-v="jhouse">Jhouse</button><button data-v="airbnb">Airbnb</button>
+        </div>
+        <div class="seg" id="sizeSeg">
+          <button data-v="solo" class="on">Solo · studio/1BR</button><button data-v="2br">2BR · sharing</button>
+        </div>
+        <label class="range"><span>Max per month <b id="maxOut"></b></span>
+          <input type="range" id="maxPrice" min="250" max="650" step="25" value="650"></label>
+        <label class="check"><input type="checkbox" id="onlyGood" checked> Only in the best / good areas</label>
+        <label class="check"><input type="checkbox" id="onlyPool"> Pool in building (Jhouse data only)</label>
+      </div>
+      <p class="note" id="flatCount"></p>
+      <div id="flatList"></div>
+      <p class="note small" id="snapNote"></p>
+    </section>
+
+    <section class="tab" id="tab-commute" hidden>
+      <h2>Free RMIT shuttle</h2>
+      <div class="bus">
+        <div><span class="k">Turtle Lake → campus</span><span class="times">7:00 · 7:15 · 7:30 · 8:00</span></div>
+        <div><span class="k">Campus → Turtle Lake</span><span class="times">5:15 · 5:45 · 6:15 pm</span></div>
+      </div>
+      <p class="note">Mon–Fri, RMIT student card needed, 28 seats per bus (first come). Stop on Phạm Ngọc Thạch at Turtle Lake. Source: RMIT transport page.</p>
+      <h2>Rush hour, District 1 ↔ campus</h2>
+      <p class="note">Car / Grab estimates. Worst: leaving D1 around 7:30 and leaving campus 17:00–18:00. A Grab bike is usually faster in jams.</p>
+      <div id="rush"></div>
+      <h2>Walking to the shuttle (measured)</h2>
+      <div class="walk" id="walk"></div>
+      <p class="note small">Walking times: OpenStreetMap routes at 4.5 km/h. Rush-hour minutes are estimates from press reports (city peak window 6–9h and 16–21h); no source gives exact door-to-door times.</p>
+    </section>
+
+    <footer class="foot">Research Dec 2026 · not affiliated with RMIT, Jhouse or Airbnb · map © OpenStreetMap contributors</footer>
+  </aside>
+  <main class="mapwrap"><div id="map" aria-label="Map of Ho Chi Minh City"></div></main>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+<script src="data/places.js"></script>
+<script src="data/listings.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
